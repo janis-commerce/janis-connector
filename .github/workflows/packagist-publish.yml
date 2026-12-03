@@ -14,8 +14,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Resolve package name
+        id: pkg
+        run: |
+          PACKAGE=$(jq -r '.name' composer.json)
+          echo "package=$PACKAGE" >> "$GITHUB_OUTPUT"
+          echo "vendor=${PACKAGE%%/*}" >> "$GITHUB_OUTPUT"
+
       - name: Trigger Packagist Update
         run: |
           curl -f -XPOST -H 'content-type:application/json' \
-            "https://packagist.org/api/update-package?username=janis-commerce&apiToken=${{ secrets.PACKAGIST_TOKEN }}" \
-            -d '{"repository":{"url":"https://packagist.org/packages/janis-commerce/janis-connector"}}'
+            "https://packagist.org/api/update-package?username=${{ steps.pkg.outputs.vendor }}&apiToken=${{ secrets.PACKAGIST_TOKEN }}" \
+            -d "{\"repository\":{\"url\":\"https://packagist.org/packages/${{ steps.pkg.outputs.package }}\"}}"
