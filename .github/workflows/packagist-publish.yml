@@ -2,17 +2,20 @@ name: Publish to Packagist
 
 on:
   push:
-    tags: [ '*' ]
+    branches: [master]
+    tags: ['*']
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    environment: packagist-publish
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Trigger Packagist Update
-        uses: hotaruma/packagist-sync@v1.0.1
-        with:
-          api-token: ${{ secrets.PACKAGIST_TOKEN }}
+        run: |
+          curl -f -XPOST -H 'content-type:application/json' \
+            "https://packagist.org/api/update-package?username=janis-commerce&apiToken=${{ secrets.PACKAGIST_TOKEN }}" \
+            -d '{"repository":{"url":"https://packagist.org/packages/janis-commerce/janis-connector"}}'
